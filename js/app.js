@@ -54,11 +54,31 @@
   });
 
   // ---------- home ----------
+  // "Last Update" = how long ago an entry was last saved (added or edited)
+  function lastSavedTime() {
+    return entries.reduce((max, e) => Math.max(max, e.savedAt || 0), 0);
+  }
+  function timeAgo(ts) {
+    const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    const units = [["year", 31536000], ["month", 2592000], ["week", 604800],
+                   ["day", 86400], ["hour", 3600], ["minute", 60]];
+    for (const [name, secs] of units) {
+      const n = Math.floor(s / secs);
+      if (n >= 1) return `${n} ${name}${n > 1 ? "s" : ""} ago`;
+    }
+    return "just now";
+  }
   function renderHome() {
     const n = entries.length;
+    const last = lastSavedTime();
+    $("#lastUpdate").textContent = "Last Update: " + (last ? timeAgo(last) : "Never");
     $("#entryCount").textContent =
       n === 0 ? "Entries: No entries currently saved." : `Entries: ${n} Saved in the vault.`;
   }
+  // keep "x minutes ago" fresh while the app is open
+  setInterval(() => {
+    if ($('.screen[data-screen="home"]').classList.contains("active")) renderHome();
+  }, 30000);
 
   // ---------- list ----------
   function renderList() {
@@ -157,7 +177,7 @@
 
     show("saving");
     timer = setTimeout(() => {
-      const record = { ...values, remind: isOn(remindToggle) };
+      const record = { ...values, remind: isOn(remindToggle), savedAt: Date.now() };
       if (editingId) {
         entries = entries.map((e) => (e.id === editingId ? { ...e, ...record } : e));
       } else {

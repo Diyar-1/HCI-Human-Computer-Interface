@@ -215,8 +215,10 @@ body.dark .status-bar { filter: invert(1); }
   font-size: 13px;
   line-height: 16px;
 }
-#entryForm { position: absolute; inset: 0; }
-#entryForm > * { position: absolute; }
+/* The form covers the whole screen, so let clicks pass through its empty
+   areas (otherwise it sits on top of the Return button). */
+#entryForm { position: absolute; inset: 0; pointer-events: none; }
+#entryForm > * { position: absolute; pointer-events: auto; }
 
 .field { left: 17px; width: 358px; height: 70px; }
 .field label {
