@@ -187,7 +187,8 @@
       saveEntries(entries);
       editingId = null;
       show("saved");
-      timer = setTimeout(() => show("home"), SAVED_MS);
+      // After "Saved successfully!", open the vault (the list) so the new entry is visible
+      timer = setTimeout(() => { renderList(); show("list"); }, SAVED_MS);
     }, SAVING_MS);
   });
 
