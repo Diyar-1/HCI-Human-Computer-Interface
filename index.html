@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gmail &amp; Password Assistant</title>
+  <meta name="description" content="CSE304 HCI project by Diyar Zardasht: a Gmail and password assistant built from the Figma design.">
+  <link rel="icon" type="image/png" href="assets/img/happy.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="phone" id="phone">
+
+      <!-- ============ 01 Home screen ============ -->
+      <section class="screen" data-screen="home">
+        <img class="status-bar" src="assets/img/status-bar.png" alt="">
+        <div class="hero-card"></div>
+        <img class="hero-mascot" src="assets/img/happy.png" alt="Smiling octopus mascot wearing sunglasses">
+        <h1 class="hero-title">Welcome Diyar</h1>
+        <p class="hero-sub">happy to make your acquaintance</p>
+        <div class="note home-note">
+          <p class="home-note-update">Last Update: 2 months Ago</p>
+          <p class="home-note-count" id="entryCount">Entries: No entries currently saved.</p>
+        </div>
+        <button class="btn btn-primary" style="left:17px;top:596px;width:358px" data-action="show-list">Show List</button>
+        <button class="btn btn-outline" style="left:17px;top:679px;width:358px" data-action="add">Add to List</button>
+        <nav class="nav-bar" data-active="home"></nav>
+      </section>
+
+      <!-- ============ 02 Add to list / 07 Wrong information ============ -->
+      <section class="screen" data-screen="form">
+        <img class="status-bar" src="assets/img/status-bar.png" alt="">
+        <button class="btn-return" data-action="home">Return</button>
+        <h1 class="page-title">Please Enter the relevant info</h1>
+        <div class="note form-note">Please triple check that the information you’re entering is correct.</div>
+        <form id="entryForm" novalidate autocomplete="off">
+          <div class="field" style="top:311px">
+            <label for="company">Company</label>
+            <input id="company" name="company" type="text" placeholder="Please Enter the service/company name" spellcheck="false">
+          </div>
+          <p class="field-error" id="companyError" style="top:386px">Please enter the company name!</p>
+
+          <div class="field" style="top:417px">
+            <label for="gmail">Gmail</label>
+            <input id="gmail" name="gmail" type="text" inputmode="email" placeholder="Please Enter Your Gmail" spellcheck="false" autocapitalize="off">
+          </div>
+          <p class="field-error" id="gmailError" style="top:492px">Wrong gmail format!</p>
+
+          <div class="field" style="top:523px">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="text" placeholder="Please Enter Your  Password" spellcheck="false" autocapitalize="off">
+          </div>
+          <p class="field-error" id="passwordError" style="top:598px">Minimum password length 14 characters!</p>
+
+          <div class="pill-note">Remind me to change my password</div>
+          <button type="button" class="toggle" id="remindToggle" role="switch" aria-checked="false" aria-label="Remind me to change my password" style="left:317px;top:629px"></button>
+
+          <button type="submit" class="btn btn-primary" style="left:96px;top:699px;width:200px">Submit</button>
+        </form>
+      </section>
+
+      <!-- ============ 03 Waiting Screen Add to List ============ -->
+      <section class="screen" data-screen="saving">
+        <img class="status-bar" src="assets/img/status-bar.png" alt="">
+        <img class="circle-mascot" src="assets/img/writing.png" alt="Octopus mascot writing notes">
+        <h1 class="wait-title" style="left:68px;width:256px">Saving Your details...</h1>
+        <p class="wait-sub">This will only take a moment</p>
+        <img class="loader" src="assets/img/loading.png" alt="Loading">
+      </section>
+
+      <!-- ============ 04 Entry Saved Confirmation ============ -->
+      <section class="screen" data-screen="saved">
+        <img class="status-bar" src="assets/img/status-bar.png" alt="">
+        <img class="circle-mascot" src="assets/img/done.png" alt="Octopus mascot holding a camera">
+        <h1 class="wait-title" style="left:68px;width:256px">Saved successfully!</h1>
+        <p class="wait-sub">Congratulations!</p>
+      </section>
+
+      <!-- ============ 05 Waiting Screen Show List ============ -->
+      <section class="screen" data-screen="fetching">
+        <img class="status-bar" src="assets/img/status-bar.png" alt="">
+        <img class="circle-mascot" src="assets/img/writing.png" alt="Octopus mascot writing notes">
+        <h1 class="wait-title" style="left:46px;width:300px">Fetching your records.....</h1>
+        <p class="wait-sub">This will only take a moment</p>
+        <img class="loader" src="assets/img/loading.png" alt="Loading">
+      </section>
+
+      <!-- ============ 06 Show list ============ -->
+      <section class="screen" data-screen="list">
+        <img class="status-bar" src="assets/img/status-bar.png" alt="">
+        <button class="btn-return" data-action="home">Return</button>
+        <div class="entry-list" id="entryList"></div>
+        <nav class="nav-bar" data-active="home"></nav>
+      </section>
+
+      <!-- ============ 08 Empty Screen ============ -->
+      <section class="screen" data-screen="empty">
+        <img class="status-bar" src="assets/img/status-bar.png" alt="">
+        <button class="btn-return" data-action="home">Return</button>
+        <img class="empty-mascot" src="assets/img/angry.png" alt="Grumpy octopus mascot">
+        <p class="empty-text">Your list is currently empty!</p>
+        <button class="btn btn-outline" style="left:17px;top:630px;width:358px" data-action="add">Add to List</button>
+        <nav class="nav-bar" data-active="home"></nav>
+      </section>
+
+      <!-- ============ Profile (new) ============ -->
+      <section class="screen" data-screen="profile">
+        <img class="status-bar" src="assets/img/status-bar.png" alt="">
+        <button class="btn-return" data-action="home">Return</button>
+        <h1 class="page-title">Profile</h1>
+        <div class="info-card" style="top:215px">
+          <p><b>Name:</b> Diyar Zardasht Jamal</p>
+          <p><b>Gmail:</b> diyar.demo.app@gmail.com</p>
+          <p><b>Password:</b> dummy-password</p>
+        </div>
+        <nav class="nav-bar" data-active="profile"></nav>
+      </section>
+
+      <!-- ============ Settings (new) ============ -->
+      <section class="screen" data-screen="settings">
+        <img class="status-bar" src="assets/img/status-bar.png" alt="">
+        <button class="btn-return" data-action="home">Return</button>
+        <h1 class="page-title">Settings</h1>
+        <div class="setting-row" style="top:215px">
+          <div>
+            <p class="setting-name">Dark mode</p>
+            <p class="setting-desc">Switch the white parts of the app to dark</p>
+          </div>
+          <button type="button" class="toggle" id="darkToggle" role="switch" aria-checked="false" aria-label="Dark mode"></button>
+        </div>
+        <nav class="nav-bar" data-active="settings"></nav>
+      </section>
+
+      <!-- ============ Privacy & Policy (new) ============ -->
+      <section class="screen" data-screen="privacy">
+        <img class="status-bar" src="assets/img/status-bar.png" alt="">
+        <button class="btn-return" data-action="home">Return</button>
+        <h1 class="page-title">Privacy &amp; Policy</h1>
+        <div class="policy">
+          <p class="policy-date">Last updated: December 2026</p>
+          <h2>1. What we store</h2>
+          <p>The app stores the company names, Gmail addresses and passwords that you enter, plus your reminder preference. Nothing else is collected.</p>
+          <h2>2. Where it is stored</h2>
+          <p>All entries are saved only in this browser on this device. Nothing is sent to a server, and we cannot see your data.</p>
+          <h2>3. How it is used</h2>
+          <p>Your entries are only used to show your list inside the app. They are never sold, shared or used for advertising.</p>
+          <h2>4. Your control</h2>
+          <p>You can edit any entry at any time. Clearing your browser’s site data removes everything the app has saved.</p>
+          <h2>5. Demo notice</h2>
+          <p>This is a university demo project (CSE304). Please do not save real passwords in it.</p>
+        </div>
+        <nav class="nav-bar" data-active="privacy"></nav>
+      </section>
+
+    </div>
+  </main>
+
+  <template id="navTemplate">
+    <button class="tab" data-action="home"><span class="tab-icon"></span><span class="tab-label">Home</span></button>
+    <button class="tab" data-action="profile"><span class="tab-icon"></span><span class="tab-label">Profile</span></button>
+    <button class="tab" data-action="settings"><span class="tab-icon"></span><span class="tab-label">Settings</span></button>
+    <button class="tab" data-action="privacy"><span class="tab-icon"></span><span class="tab-label">Privacy &amp; Policy</span></button>
+  </template>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
