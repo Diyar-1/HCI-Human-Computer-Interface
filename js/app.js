@@ -1,0 +1,228 @@
+/* =========================================================
+   Gmail & Password Assistant: app logic
+   - Screens are <section data-screen="..."> elements; only one is shown.
+   - Entries are saved in the browser (localStorage), so they survive
+     a page refresh on the same device and browser.
+   ========================================================= */
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "hci-vault-entries";
+  const THEME_KEY = "hci-dark-mode";
+
+  // How long the waiting screens stay up (milliseconds)
+  const SAVING_MS = 1600;
+  const SAVED_MS = 1600;
+  const FETCHING_MS = 1400;
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  // ---------- storage ----------
+  function loadEntries() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return Array.isArray(data) ? data : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function saveEntries(list) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) { /* storage unavailable */ }
+  }
+  let entries = loadEntries();
+
+  // ---------- navigation ----------
+  let timer = null;
+  function show(name) {
+    clearTimeout(timer);
+    $$(".screen").forEach((s) => s.classList.toggle("active", s.dataset.screen === name));
+    if (name === "home") renderHome();
+  }
+
+  // ---------- nav bars ----------
+  const navTemplate = $("#navTemplate");
+  $$(".nav-bar").forEach((nav) => {
+    nav.appendChild(navTemplate.content.cloneNode(true));
+    const active = nav.dataset.active;
+    $$(".tab", nav).forEach((tab) => {
+      if (tab.dataset.action === active) {
+        tab.classList.add("active");
+        tab.setAttribute("aria-current", "page");
+      }
+    });
+  });
+
+  // ---------- home ----------
+  function renderHome() {
+    const n = entries.length;
+    $("#entryCount").textContent =
+      n === 0 ? "Entries: No entries currently saved." : `Entries: ${n} Saved in the vault.`;
+  }
+
+  // ---------- list ----------
+  function renderList() {
+    const list = $("#entryList");
+    list.innerHTML = "";
+    entries.forEach((entry) => {
+      const card = document.createElement("article");
+      card.className = "entry-card";
+      card.innerHTML =
+        "<p><b>Company:</b> <span></span></p>" +
+        "<p><b>Gmail:</b> <span></span></p>" +
+        "<p><b>Password:</b> <span></span></p>" +
+        '<button class="edit-btn" type="button">Edit</button>';
+      const spans = $$("span", card);
+      spans[0].textContent = entry.company;
+      spans[1].textContent = entry.gmail;
+      spans[2].textContent = entry.password;
+      $(".edit-btn", card).addEventListener("click", () => openForm(entry.id));
+      list.appendChild(card);
+    });
+    list.scrollTop = 0;
+  }
+
+  function showList() {
+    show("fetching");
+    timer = setTimeout(() => {
+      if (entries.length === 0) {
+        show("empty");
+      } else {
+        renderList();
+        show("list");
+      }
+    }, FETCHING_MS);
+  }
+
+  // ---------- form ----------
+  const form = $("#entryForm");
+  const inputs = {
+    company: $("#company"),
+    gmail: $("#gmail"),
+    password: $("#password"),
+  };
+  const remindToggle = $("#remindToggle");
+  let editingId = null;
+
+  function setToggle(btn, on) { btn.setAttribute("aria-checked", on ? "true" : "false"); }
+  function isOn(btn) { return btn.getAttribute("aria-checked") === "true"; }
+
+  function clearErrors() {
+    ["company", "gmail", "password"].forEach((k) => {
+      $("#" + k + "Error").classList.remove("show");
+      
+    });
+  }
+
+  function openForm(id) {
+    editingId = id || null;
+    const entry = entries.find((e) => e.id === editingId);
+    inputs.company.value = entry ? entry.company : "";
+    inputs.gmail.value = entry ? entry.gmail : "";
+    inputs.password.value = entry ? entry.password : "";
+    setToggle(remindToggle, entry ? !!entry.remind : false);
+    clearErrors();
+    show("form");
+  }
+
+  const GMAIL_RE = /^[A-Za-z0-9._%+-]+@gmail\.com$/i;
+
+  function validate(values) {
+    const errors = {};
+    if (!values.company) errors.company = true;
+    if (!GMAIL_RE.test(values.gmail)) errors.gmail = true;
+    if (values.password.length < 14) errors.password = true;
+    return errors;
+  }
+
+  form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const values = {
+      company: inputs.company.value.trim(),
+      gmail: inputs.gmail.value.trim(),
+      password: inputs.password.value,
+    };
+    const errors = validate(values);
+    clearErrors();
+    const bad = Object.keys(errors);
+    if (bad.length) {
+      // Screen 07: show the wrong-information messages
+      bad.forEach((k) => {
+        $("#" + k + "Error").classList.add("show");
+        
+      });
+      inputs[bad[0]].focus();
+      return;
+    }
+
+    show("saving");
+    timer = setTimeout(() => {
+      const record = { ...values, remind: isOn(remindToggle) };
+      if (editingId) {
+        entries = entries.map((e) => (e.id === editingId ? { ...e, ...record } : e));
+      } else {
+        record.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        entries.push(record);
+      }
+      saveEntries(entries);
+      editingId = null;
+      show("saved");
+      timer = setTimeout(() => show("home"), SAVED_MS);
+    }, SAVING_MS);
+  });
+
+  // Clear an error as soon as the user starts fixing that field
+  Object.entries(inputs).forEach(([k, input]) => {
+    input.addEventListener("input", () => {
+      $("#" + k + "Error").classList.remove("show");
+
+    });
+  });
+
+  // Demo-only toggle: it switches, but sends no reminders
+  remindToggle.addEventListener("click", () => setToggle(remindToggle, !isOn(remindToggle)));
+
+  // ---------- dark mode ----------
+  const darkToggle = $("#darkToggle");
+  function applyTheme(dark) {
+    document.body.classList.toggle("dark", dark);
+    setToggle(darkToggle, dark);
+  }
+  let darkSaved = false;
+  try { darkSaved = localStorage.getItem(THEME_KEY) === "1"; } catch (e) { /* ignore */ }
+  applyTheme(darkSaved);
+  darkToggle.addEventListener("click", () => {
+    const dark = !document.body.classList.contains("dark");
+    applyTheme(dark);
+    try { localStorage.setItem(THEME_KEY, dark ? "1" : "0"); } catch (e) { /* ignore */ }
+  });
+
+  // ---------- buttons with data-action ----------
+  document.addEventListener("click", (ev) => {
+    const el = ev.target.closest("[data-action]");
+    if (!el) return;
+    const action = el.dataset.action;
+    if (action === "show-list") showList();
+    else if (action === "add") openForm(null);
+    else if (["home", "profile", "settings", "privacy"].includes(action)) {
+      editingId = null;
+      show(action);
+    }
+  });
+
+  // ---------- fit the phone to the window ----------
+  const phone = $("#phone");
+  function fit() {
+    const margin = window.innerWidth < 500 ? 0 : 24;
+    const scale = Math.min(
+      (window.innerWidth - margin) / 402,
+      (window.innerHeight - margin) / 874,
+      1.25
+    );
+    phone.style.transform = `scale(${scale})`;
+  }
+  window.addEventListener("resize", fit);
+  fit();
+
+  show("home");
+})();
