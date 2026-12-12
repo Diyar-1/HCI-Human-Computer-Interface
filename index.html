@@ -153,6 +153,18 @@
         <nav class="nav-bar" data-active="privacy"></nav>
       </section>
 
+      <!-- ============ Delete confirmation pop-up (new) ============ -->
+      <div class="modal" id="confirmModal" hidden>
+        <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+          <h2 class="modal-title" id="confirmTitle">Delete this entry?</h2>
+          <p class="modal-text" id="confirmText"><b id="confirmName"></b> will be removed from your vault. This can’t be undone.</p>
+          <div class="modal-actions">
+            <button type="button" class="modal-btn modal-cancel" id="confirmCancel">Cancel</button>
+            <button type="button" class="modal-btn modal-delete" id="confirmDelete">Delete</button>
+          </div>
+        </div>
+      </div>
+
     </div>
   </main>
 
