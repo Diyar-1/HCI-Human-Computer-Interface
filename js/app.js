@@ -89,6 +89,10 @@
   }, 30000);
 
   // ---------- list ----------
+  const PASSWORD_MASK = "**********";
+  const EYE_OPEN = '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>';
+  const EYE_CLOSED = '<path d="M2 8a10.645 10.645 0 0 0 20 0"/><path d="m15 18-.722-3.25"/><path d="m20 15-1.726-2.05"/><path d="m4 15 1.726-2.05"/><path d="m9 18 .722-3.25"/>';
+
   function renderList() {
     const list = $("#entryList");
     list.innerHTML = "";
@@ -96,6 +100,8 @@
       const card = document.createElement("article");
       card.className = "entry-card";
       card.innerHTML =
+        '<button class="eye-btn" type="button" aria-label="Show password" aria-pressed="false">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"></svg></button>' +
         "<p><b>Company:</b> <span></span></p>" +
         "<p><b>Gmail:</b> <span></span></p>" +
         "<p><b>Password:</b> <span></span></p>" +
@@ -106,7 +112,17 @@
       const spans = $$("span", card);
       spans[0].textContent = entry.company;
       spans[1].textContent = entry.gmail;
-      spans[2].textContent = entry.password;
+      // Password starts hidden; the eye shows/hides it for this card only
+      const pw = spans[2];
+      const eye = $(".eye-btn", card);
+      const setVisible = (visible) => {
+        pw.textContent = visible ? entry.password : PASSWORD_MASK;
+        eye.setAttribute("aria-pressed", visible ? "true" : "false");
+        eye.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+        $("svg", eye).innerHTML = visible ? EYE_OPEN : EYE_CLOSED;
+      };
+      setVisible(false);
+      eye.addEventListener("click", () => setVisible(eye.getAttribute("aria-pressed") !== "true"));
       $(".edit-btn", card).addEventListener("click", () => openForm(entry.id));
       $(".delete-btn", card).addEventListener("click", () => askDelete(entry.id));
       list.appendChild(card);

@@ -177,7 +177,20 @@ body.dark .status-bar { filter: invert(1); }
   gap: 4px;
   min-width: 0;
 }
-.tab-icon { width: 22px; height: 22px; border-radius: 5px; background: #bdbdbd; }
+.tab-icon {
+  width: 22px; height: 22px;
+  border-radius: 5px;
+  background: #bdbdbd;
+  display: flex; align-items: center; justify-content: center;
+}
+.tab-icon svg, .eye-btn svg {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tab-icon svg { width: 14px; height: 14px; }
 .tab.active .tab-icon { background: var(--blue); }
 .tab-label { font-size: 11px; color: var(--text); white-space: nowrap; line-height: 13px; }
 
@@ -323,6 +336,7 @@ body.dark .status-bar { filter: invert(1); }
   line-height: 19px;
 }
 .entry-card {
+  position: relative;
   flex: none;
   width: 363px;
   min-height: 147px;
@@ -431,3 +445,16 @@ body.dark .status-bar { filter: invert(1); }
 .modal-delete { background: var(--error); color: #fff; }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes pop-in { from { opacity: 0; transform: scale(.92); } }
+
+/* ---------- Show/hide password eye on each list card (new) ---------- */
+.eye-btn {
+  position: absolute;
+  top: 6px; right: 8px;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+}
+.eye-btn svg { width: 22px; height: 22px; stroke-width: 2; }
+.eye-btn:active { background: rgba(255, 255, 255, .2); }
+.eye-btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.entry-card p:first-of-type { padding-right: 36px; }
