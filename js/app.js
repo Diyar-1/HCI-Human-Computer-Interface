@@ -56,8 +56,11 @@
   });
 
   // ---------- home ----------
-  // "Last Update" = how long ago an entry was last saved (added or edited)
-  // Kept separately so deleting an entry doesn't change "Last Update"
+  // "Last Update" = how long ago an entry was last added, edited or deleted
+  // Stored separately so it survives even when every entry is deleted
+  function markUpdated() {
+    try { localStorage.setItem(LAST_SAVED_KEY, String(Date.now())); } catch (e) { /* ignore */ }
+  }
   function lastSavedTime() {
     let stored = 0;
     try { stored = Number(localStorage.getItem(LAST_SAVED_KEY)) || 0; } catch (e) { /* ignore */ }
@@ -135,6 +138,7 @@
     const scroll = list.scrollTop;
     entries = entries.filter((e) => e.id !== pendingDeleteId);
     saveEntries(entries);
+    markUpdated();
     closeModal();
     if (entries.length === 0) {
       show("empty");
