@@ -9,6 +9,7 @@
 
   const STORAGE_KEY = "hci-vault-entries";
   const THEME_KEY = "hci-dark-mode";
+  const LAST_SAVED_KEY = "hci-last-saved";
 
   // How long the waiting screens stay up (milliseconds)
   const SAVING_MS = 1600;
@@ -36,6 +37,7 @@
   let timer = null;
   function show(name) {
     clearTimeout(timer);
+    if (!modal.hidden) closeModal();
     $$(".screen").forEach((s) => s.classList.toggle("active", s.dataset.screen === name));
     if (name === "home") renderHome();
   }
@@ -55,8 +57,11 @@
 
   // ---------- home ----------
   // "Last Update" = how long ago an entry was last saved (added or edited)
+  // Kept separately so deleting an entry doesn't change "Last Update"
   function lastSavedTime() {
-    return entries.reduce((max, e) => Math.max(max, e.savedAt || 0), 0);
+    let stored = 0;
+    try { stored = Number(localStorage.getItem(LAST_SAVED_KEY)) || 0; } catch (e) { /* ignore */ }
+    return entries.reduce((max, e) => Math.max(max, e.savedAt || 0), stored);
   }
   function timeAgo(ts) {
     const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
@@ -91,16 +96,53 @@
         "<p><b>Company:</b> <span></span></p>" +
         "<p><b>Gmail:</b> <span></span></p>" +
         "<p><b>Password:</b> <span></span></p>" +
-        '<button class="edit-btn" type="button">Edit</button>';
+        '<div class="card-actions">' +
+        '<button class="delete-btn" type="button">Delete</button>' +
+        '<button class="edit-btn" type="button">Edit</button>' +
+        "</div>";
       const spans = $$("span", card);
       spans[0].textContent = entry.company;
       spans[1].textContent = entry.gmail;
       spans[2].textContent = entry.password;
       $(".edit-btn", card).addEventListener("click", () => openForm(entry.id));
+      $(".delete-btn", card).addEventListener("click", () => askDelete(entry.id));
       list.appendChild(card);
     });
     list.scrollTop = 0;
   }
+
+  // ---------- delete (with confirm pop-up) ----------
+  const modal = $("#confirmModal");
+  let pendingDeleteId = null;
+
+  function askDelete(id) {
+    const entry = entries.find((e) => e.id === id);
+    if (!entry) return;
+    pendingDeleteId = id;
+    $("#confirmName").textContent = entry.company;
+    modal.hidden = false;
+    $("#confirmCancel").focus();
+  }
+  function closeModal() {
+    modal.hidden = true;
+    pendingDeleteId = null;
+  }
+  $("#confirmCancel").addEventListener("click", closeModal);
+  modal.addEventListener("click", (ev) => { if (ev.target === modal) closeModal(); });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !modal.hidden) closeModal(); });
+  $("#confirmDelete").addEventListener("click", () => {
+    const list = $("#entryList");
+    const scroll = list.scrollTop;
+    entries = entries.filter((e) => e.id !== pendingDeleteId);
+    saveEntries(entries);
+    closeModal();
+    if (entries.length === 0) {
+      show("empty");
+    } else {
+      renderList();
+      list.scrollTop = scroll;
+    }
+  });
 
   function showList() {
     show("fetching");
@@ -185,6 +227,7 @@
         entries.push(record);
       }
       saveEntries(entries);
+      try { localStorage.setItem(LAST_SAVED_KEY, String(record.savedAt)); } catch (e) { /* ignore */ }
       editingId = null;
       show("saved");
       // After "Saved successfully!", open the vault (the list) so the new entry is visible

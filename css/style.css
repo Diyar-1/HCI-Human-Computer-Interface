@@ -114,7 +114,7 @@ body.dark .status-bar { filter: invert(1); }
   border: 1px solid var(--blue);
   color: var(--blue);
 }
-.btn:active, .btn-return:active, .edit-btn:active, .tab:active { opacity: .8; }
+.btn:active, .btn-return:active, .edit-btn:active, .delete-btn:active, .modal-btn:active, .tab:active { opacity: .8; }
 
 .note {
   background: var(--blue);
@@ -330,9 +330,12 @@ body.dark .status-bar { filter: invert(1); }
 .entry-card p, .info-card p { overflow-wrap: anywhere; }
 .entry-card p + p, .info-card p + p { margin-top: 14px; }
 .entry-card b, .info-card b { font-weight: 700; }
-.edit-btn {
-  align-self: flex-end;
+.card-actions {
   margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+}
+.edit-btn, .delete-btn {
   width: 100px; height: 32px;
   flex: none;
   border-radius: 12px;
@@ -386,3 +389,42 @@ body.dark .status-bar { filter: invert(1); }
 }
 .policy h2 { font-size: 16px; font-weight: 700; margin: 16px 0 4px; color: var(--heading); }
 .policy-date { color: var(--muted); font-weight: 600; }
+
+/* ---------- Delete button + confirm pop-up (new) ---------- */
+.delete-btn { background: var(--error); }
+
+.modal {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, .45);
+  animation: fade-in .15s ease-out;
+}
+.modal[hidden] { display: none; }
+.modal-card {
+  width: 300px;
+  padding: 22px 20px 18px;
+  background: var(--surface);
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+  animation: pop-in .15s ease-out;
+}
+.modal-title { font-size: 20px; font-weight: 700; color: var(--heading); }
+.modal-text { margin-top: 8px; font-size: 15px; line-height: 20px; color: var(--text); overflow-wrap: anywhere; }
+.modal-actions { display: flex; gap: 12px; margin-top: 20px; }
+.modal-btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.modal-cancel { background: var(--surface); color: var(--dark-grey); border: 1.5px solid var(--dark-grey); }
+.modal-delete { background: var(--error); color: #fff; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(.92); } }
