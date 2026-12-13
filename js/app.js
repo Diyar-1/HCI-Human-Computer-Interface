@@ -274,6 +274,9 @@
     }
   });
 
+  // Lets the pressed (:active) styles show on iPhone/iPad Safari
+  document.addEventListener("touchstart", () => {}, { passive: true });
+
   // ---------- fit the phone to the window ----------
   const phone = $("#phone");
   function fit() {

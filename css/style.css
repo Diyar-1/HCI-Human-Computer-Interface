@@ -114,7 +114,10 @@ body.dark .status-bar { filter: invert(1); }
   border: 1px solid var(--blue);
   color: var(--blue);
 }
-.btn:active, .btn-return:active, .edit-btn:active, .delete-btn:active, .modal-btn:active, .tab:active { opacity: .8; }
+.btn:active, .btn-return:active, .edit-btn:active, .delete-btn:active, .modal-btn:active { opacity: .8; }
+/* Nav tabs while pressed: the square turns light blue, the word fades a little */
+.tab:active .tab-icon { background: #66b8ff; }
+.tab:active .tab-label { opacity: .8; }
 
 .note {
   background: var(--blue);
