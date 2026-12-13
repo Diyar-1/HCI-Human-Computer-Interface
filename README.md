@@ -24,3 +24,6 @@ js/app.js         navigation, saving, validation, dark mode
 assets/img/       mascot images, loading icon, status bar (exported from Figma)
 assets/fonts/     Inter font (OFL licence)
 ```
+
+## Updating the app
+After changing `css/style.css` or `js/app.js`, raise the `?v=` number on both links in `index.html` (for example `?v=6` → `?v=7`). This makes browsers download the new files instead of mixing them with old cached copies, which can leave a blank screen.
