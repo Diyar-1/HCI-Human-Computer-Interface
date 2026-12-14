@@ -9,6 +9,10 @@ The screens come from the Figma file (page **06 Final Version → Final App**) a
 - **Show List**: "Fetching your records" screen, then your saved entries (or the empty-list screen if you have none)
 - **Add to List**: form with Gmail format and 14-character password checks, then "Saving your details" and "Saved successfully!"
 - **Edit**: opens the form already filled with that entry's company, Gmail and password
+- **Delete** with **Undo**: a bar shows "… deleted · Undo" for 5 seconds after deleting
+- **Clear rules on the form**: each field shows its rule before you type (Gmail must end in @gmail.com, password needs 14+ characters, with a live count)
+- **Short waits**: saving takes about 1.5 s (tap the Saved screen to skip), opening the list about 0.5 s
+- **Tap targets**: every button has a touch area of at least 44 × 44 px
 - **Profile / Settings / Privacy & Policy** tabs (Settings has dark mode)
 
 Entries are saved in the browser (`localStorage`), so they stay after a refresh on the same device. This is a demo, so don't store real passwords.
