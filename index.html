@@ -6,7 +6,7 @@
   <title>Gmail &amp; Password Assistant</title>
   <meta name="description" content="CSE304 HCI project by Diyar Zardasht: a Gmail and password assistant built from the Figma design.">
   <link rel="icon" type="image/png" href="assets/img/happy.png">
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
   <main class="stage" id="stage">
@@ -37,21 +37,24 @@
         <form id="entryForm" novalidate autocomplete="off">
           <div class="field" style="top:311px">
             <label for="company">Company</label>
-            <input id="company" name="company" type="text" placeholder="Please Enter the service/company name" spellcheck="false">
+            <input id="company" name="company" type="text" placeholder="Please Enter the service/company name" spellcheck="false" aria-describedby="companyHint companyError">
           </div>
+          <p class="field-hint" id="companyHint" style="top:386px">The app or website, e.g. Microsoft</p>
           <p class="field-error" id="companyError" style="top:386px">Please enter the company name!</p>
 
           <div class="field" style="top:417px">
             <label for="gmail">Gmail</label>
-            <input id="gmail" name="gmail" type="text" inputmode="email" placeholder="Please Enter Your Gmail" spellcheck="false" autocapitalize="off">
+            <input id="gmail" name="gmail" type="text" inputmode="email" placeholder="name@gmail.com" spellcheck="false" autocapitalize="off" aria-describedby="gmailHint gmailError">
           </div>
-          <p class="field-error" id="gmailError" style="top:492px">Wrong gmail format!</p>
+          <p class="field-hint" id="gmailHint" style="top:492px">Your Gmail for this account, ending in @gmail.com</p>
+          <p class="field-error" id="gmailError" style="top:492px">Wrong gmail format! It must end in @gmail.com</p>
 
           <div class="field" style="top:523px">
             <label for="password">Password</label>
-            <input id="password" name="password" type="text" placeholder="Please Enter Your  Password" spellcheck="false" autocapitalize="off">
+            <input id="password" name="password" type="text" placeholder="At least 14 characters" spellcheck="false" autocapitalize="off" aria-describedby="passwordHint passwordError">
           </div>
-          <p class="field-error" id="passwordError" style="top:598px">Minimum password length 14 characters!</p>
+          <p class="field-hint" id="passwordHint" style="top:598px"><span>At least 14 characters · <span id="pwCount">0</span>/14</span></p>
+          <p class="field-error" id="passwordError" style="top:598px"><span>Too short: use at least 14 characters (<span id="pwCountErr">0</span>/14)</span></p>
 
           <div class="pill-note">Remind me to change my password</div>
           <button type="button" class="toggle" id="remindToggle" role="switch" aria-checked="false" aria-label="Remind me to change my password" style="left:317px;top:629px"></button>
@@ -75,6 +78,7 @@
         <img class="circle-mascot" src="assets/img/done.png" alt="Octopus mascot holding a camera">
         <h1 class="wait-title" style="left:68px;width:256px">Saved successfully!</h1>
         <p class="wait-sub">Congratulations!</p>
+        <p class="tap-hint">Tap anywhere to continue</p>
       </section>
 
       <!-- ============ 05 Waiting Screen Show List ============ -->
@@ -157,12 +161,18 @@
       <div class="modal" id="confirmModal" hidden>
         <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
           <h2 class="modal-title" id="confirmTitle">Delete this entry?</h2>
-          <p class="modal-text" id="confirmText"><b id="confirmName"></b> will be removed from your vault. This can’t be undone.</p>
+          <p class="modal-text" id="confirmText"><b id="confirmName"></b> will be removed from your vault. You can undo this for 5 seconds.</p>
           <div class="modal-actions">
             <button type="button" class="modal-btn modal-cancel" id="confirmCancel">Cancel</button>
             <button type="button" class="modal-btn modal-delete" id="confirmDelete">Delete</button>
           </div>
         </div>
+      </div>
+
+      <!-- ============ Undo bar after deleting (peer review fix 2) ============ -->
+      <div class="toast" id="undoToast" role="status" aria-live="polite" hidden>
+        <span class="toast-text" id="undoText"></span>
+        <button type="button" class="toast-undo" id="undoBtn">Undo</button>
       </div>
 
     </div>
@@ -175,6 +185,6 @@
     <button class="tab" data-action="privacy"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6"/><path d="M12 16.8v.2"/></svg></span><span class="tab-label">Privacy &amp; Policy</span></button>
   </template>
 
-  <script src="js/app.js?v=8"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>

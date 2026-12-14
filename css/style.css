@@ -271,6 +271,24 @@ body.dark .status-bar { filter: invert(1); }
   color: var(--error);
 }
 .field-error.show { display: flex; }
+/* Error text uses a darker red than the Figma #FF383C so small text passes
+   WCAG 4.5:1 on white (5.38:1 instead of 3.57:1) */
+.field-error { color: #d70015; }
+body.dark .field-error { color: #ff6961; }
+
+/* Peer review fix 1: the rule for each field is shown before typing */
+.field-hint {
+  left: 26px;
+  width: 349px;
+  height: 23px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dark-grey);
+  white-space: nowrap;
+}
+.field-hint.hide { display: none; }
 
 .pill-note {
   left: 17px; top: 626px;
@@ -458,3 +476,59 @@ body.dark .status-bar { filter: invert(1); }
 .eye-btn:active { background: rgba(255, 255, 255, .2); }
 .eye-btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 .entry-card p:first-of-type { padding-right: 36px; }
+
+/* ---------- Undo bar after deleting (peer review fix 2) ---------- */
+.toast {
+  position: absolute;
+  left: 17px; top: 727px;
+  width: 358px; height: 54px;
+  z-index: 9;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 6px 0 16px;
+  background: #1e1e1e;
+  color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+  font-size: 15px;
+  font-weight: 600;
+  animation: pop-in .15s ease-out;
+}
+.toast[hidden] { display: none; }
+.toast-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast-undo {
+  flex: none;
+  min-width: 64px; height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: #66b8ff;
+  font-size: 16px;
+  font-weight: 700;
+}
+.toast-undo:active { background: rgba(255, 255, 255, .12); }
+
+/* ---------- Saved screen: tap to skip (peer review fix 3) ---------- */
+.screen[data-screen="saved"] { cursor: pointer; }
+.tap-hint {
+  left: 0; top: 600px;
+  width: 392px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dark-grey);
+}
+
+/* ---------- Bigger tap areas (at least 44 x 44 px) ----------
+   The buttons look the same, but an invisible area around them
+   catches the tap (Lecture 9: "a small icon can still have a
+   44 x 44 touch area around it"). */
+.edit-btn, .delete-btn, .tab { position: relative; }
+.btn-return::before, .edit-btn::before, .delete-btn::before,
+.eye-btn::before, .toggle::before, .tab::before {
+  content: "";
+  position: absolute;
+}
+.btn-return::before { inset: -5px 0; }            /* 120 x 35 -> 120 x 45 */
+.edit-btn::before, .delete-btn::before { inset: -6px 0; } /* 100 x 32 -> 100 x 44 */
+.eye-btn::before { inset: -6px; }                 /* 32 x 32 -> 44 x 44 */
+.toggle::before { inset: -6px 0; }                /* 52 x 32 -> 52 x 44 */
+.tab::before { inset: -6px 0; }                   /* about 85 x 39 -> 85 x 51 */

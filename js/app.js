@@ -11,10 +11,14 @@
   const THEME_KEY = "hci-dark-mode";
   const LAST_SAVED_KEY = "hci-last-saved";
 
-  // How long the waiting screens stay up (milliseconds)
-  const SAVING_MS = 1600;
-  const SAVED_MS = 1600;
-  const FETCHING_MS = 1400;
+  // How long the waiting screens stay up (milliseconds).
+  // Peer review fix 3: shortened from 1600 / 1600 / 1400, because saving is
+  // instant and the long waits only slowed users down. The Saved screen can
+  // also be skipped with a tap.
+  const SAVING_MS = 600;
+  const SAVED_MS = 900;
+  const FETCHING_MS = 500;
+  const UNDO_MS = 5000;
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -38,6 +42,7 @@
   function show(name) {
     clearTimeout(timer);
     if (!modal.hidden) closeModal();
+    hideUndo();
     $$(".screen").forEach((s) => s.classList.toggle("active", s.dataset.screen === name));
     if (name === "home") renderHome();
   }
@@ -152,6 +157,8 @@
   $("#confirmDelete").addEventListener("click", () => {
     const list = $("#entryList");
     const scroll = list.scrollTop;
+    const index = entries.findIndex((e) => e.id === pendingDeleteId);
+    const removed = entries[index];
     entries = entries.filter((e) => e.id !== pendingDeleteId);
     saveEntries(entries);
     markUpdated();
@@ -162,6 +169,35 @@
       renderList();
       list.scrollTop = scroll;
     }
+    if (removed) offerUndo(removed, index, scroll);
+  });
+
+  // ---------- undo after delete (peer review fix 2) ----------
+  const undoToast = $("#undoToast");
+  let undoTimer = null;
+  let lastDeleted = null;
+
+  function hideUndo() {
+    clearTimeout(undoTimer);
+    undoToast.hidden = true;
+    lastDeleted = null;
+  }
+  function offerUndo(entry, index, scroll) {
+    clearTimeout(undoTimer);
+    lastDeleted = { entry, index, scroll };
+    $("#undoText").textContent = entry.company + " deleted";
+    undoToast.hidden = false;
+    undoTimer = setTimeout(hideUndo, UNDO_MS);
+  }
+  $("#undoBtn").addEventListener("click", () => {
+    if (!lastDeleted) return;
+    const { entry, index, scroll } = lastDeleted;
+    entries.splice(Math.min(index, entries.length), 0, entry);
+    saveEntries(entries);
+    markUpdated();
+    renderList();
+    show("list");
+    $("#entryList").scrollTop = scroll;
   });
 
   function showList() {
@@ -189,11 +225,19 @@
   function setToggle(btn, on) { btn.setAttribute("aria-checked", on ? "true" : "false"); }
   function isOn(btn) { return btn.getAttribute("aria-checked") === "true"; }
 
+  // Peer review fix 1: each field shows its rule (hint) before the user types.
+  // If the value breaks the rule, the red error takes the hint's place.
+  function setError(k, on) {
+    $("#" + k + "Error").classList.toggle("show", on);
+    $("#" + k + "Hint").classList.toggle("hide", on);
+  }
   function clearErrors() {
-    ["company", "gmail", "password"].forEach((k) => {
-      $("#" + k + "Error").classList.remove("show");
-      
-    });
+    ["company", "gmail", "password"].forEach((k) => setError(k, false));
+  }
+  function updatePwCount() {
+    const n = Math.min(inputs.password.value.length, 14);
+    $("#pwCount").textContent = n;
+    $("#pwCountErr").textContent = n;
   }
 
   function openForm(id) {
@@ -204,6 +248,7 @@
     inputs.password.value = entry ? entry.password : "";
     setToggle(remindToggle, entry ? !!entry.remind : false);
     clearErrors();
+    updatePwCount();
     show("form");
   }
 
@@ -229,10 +274,7 @@
     const bad = Object.keys(errors);
     if (bad.length) {
       // Screen 07: show the wrong-information messages
-      bad.forEach((k) => {
-        $("#" + k + "Error").classList.add("show");
-        
-      });
+      bad.forEach((k) => setError(k, true));
       inputs[bad[0]].focus();
       return;
     }
@@ -251,15 +293,19 @@
       editingId = null;
       show("saved");
       // After "Saved successfully!", open the vault (the list) so the new entry is visible
-      timer = setTimeout(() => { renderList(); show("list"); }, SAVED_MS);
+      timer = setTimeout(goToListAfterSave, SAVED_MS);
     }, SAVING_MS);
   });
+
+  function goToListAfterSave() { renderList(); show("list"); }
+  // Tap anywhere on the Saved screen to skip the wait
+  $('.screen[data-screen="saved"]').addEventListener("click", goToListAfterSave);
 
   // Clear an error as soon as the user starts fixing that field
   Object.entries(inputs).forEach(([k, input]) => {
     input.addEventListener("input", () => {
-      $("#" + k + "Error").classList.remove("show");
-
+      setError(k, false);
+      if (k === "password") updatePwCount();
     });
   });
 
